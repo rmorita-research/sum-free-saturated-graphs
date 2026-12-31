@@ -2,13 +2,15 @@ module
 
 public import Mathlib.Combinatorics.SimpleGraph.Finite
 public import Mathlib.Combinatorics.SimpleGraph.Operations
-public import Mathlib.Data.Nat.Log
+public import Mathlib.Data.Set.Card
+public import Mathlib.Order.Interval.Finset.Nat
+public import Mathlib.Analysis.SpecialFunctions.Log.Base
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 
 public section
 
 /-!
-# Sum-free edge-saturated graphs (OEIS A399668)
+# The minimum number of edges of a sum-free edge-saturated graph (OEIS A399668)
 
 A *labelled graph* here is a finite simple graph `G` on a vertex type `V` together with a
 labelling `f : V → ℕ` by positive integers. Labels may repeat.
@@ -19,19 +21,23 @@ labelling `f : V → ℕ` by positive integers. Labels may repeat.
   labelling no longer sum-free.
 
 OEIS A399668 (Gordon Hamilton) asks for `a(n)`, the minimum number of edges of a sum-free
-edge-saturated labelled graph on `n` vertices. The listed terms `a(1..9) = 0,1,2,3,5,7,9,11,13`
-suggest `a(n) = 2n - 5` for `n ≥ 4`. The three theorems below show that this pattern does not
-continue, and that `a(n)` grows like `n log n`:
+edge-saturated labelled graph on `n` vertices. It is called `minEdges n` below.
 
-* `edges_lower_nlogn`: every such graph on `n` vertices has
-  `n * (⌊log₂ n⌋ / 2 - 1) ≤ 4 * #edges`;
-* `two_mul_sub_five_lt_edges`: every such graph on `n ≥ 43` vertices has more than `2n - 5` edges;
-* `exists_edges_le_nlogn`: for every `n ≥ 4` there is such a graph on `n` vertices with at most
-  `(⌊log₂ n⌋ + 2) * n` edges.
+The formula for `a(n)`, its closed form, the growth rate `n log₂ n - Θ(n)` and the fact that
+`a(n) = 2n - 5` holds only for `4 ≤ n ≤ 9` are due to Jeff Sponaugle, who obtained them with the AI
+model Fable 5.2. They were announced on the SeqFan mailing list on 17 November 2026
+(<https://groups.google.com/g/seqfan/c/kDUc9-jkNvw>), with the remark that "more rigor is needed";
+a complete written proof is in <https://github.com/jeffsponaugle/Mathpub>, directory `A39966E`.
+This project formalizes that result; it claims no new mathematical result.
 
-Hence `a(n) = Θ(n log n)` and `a(n) > 2n - 5` for all `n ≥ 43`.
-Here `/` and `-` are natural-number division and truncated subtraction, and `Nat.log 2 n` is
-`⌊log₂ n⌋`.
+* `edgeCounts_nonempty`: admissible graphs exist for every `n`, so `a(n)` is a true minimum;
+* `minEdges_eq_sum`: `a(n) = ∑ r = 1..n, level r`, where `level r` is the least `c` with
+  `r + 1 ≤ 2 ^ (c + 1) + c`;
+* `closed_form`: if `2 ^ c + c ≤ n + 1 ≤ 2 ^ (c + 1) + c`, then
+  `a(n) = c n - 2 ^ (c + 1) - c (c - 3) / 2 + 2`, stated without subtraction or division;
+* `minEdges_eq_iff`: for `n ≥ 4`, `a(n) = 2n - 5` if and only if `n ≤ 9`;
+* `minEdges_bounds`: `n log₂ n - 5 n ≤ a(n) ≤ n log₂ n` for `n ≥ 1`;
+* `tendsto_minEdges`: `a(n) / (n log₂ n) → 1`.
 -/
 
 namespace A399668
@@ -46,29 +52,45 @@ neighbours of `x`, the sum of the labels on `S` differs from the label of `x`. -
 @[expose] def Saturated {V : Type*} (G : SimpleGraph V) (f : V → ℕ) : Prop :=
   ∀ u v, u ≠ v → ¬ G.Adj u v → ¬ SumFree (G ⊔ SimpleGraph.edge u v) f
 
-/-- Lower bound of order `n log n`: a sum-free edge-saturated graph with positive labels on
-`n` vertices has `n * (⌊log₂ n⌋ / 2 - 1) ≤ 4 * #edges`. -/
-theorem edges_lower_nlogn {V : Type*} [Fintype V] [DecidableEq V] (G : SimpleGraph V)
-    [DecidableRel G.Adj] (f : V → ℕ) (hsf : SumFree G f) (hsat : Saturated G f)
-    (hpos : ∀ v, 0 < f v) :
-    Fintype.card V * (Nat.log 2 (Fintype.card V) / 2 - 1) ≤ 4 * G.edgeFinset.card := by
+/-- The numbers of edges of sum-free edge-saturated graphs with positive labels on `n`
+vertices. -/
+@[expose] def edgeCounts (n : ℕ) : Set ℕ :=
+  {m | ∃ (G : SimpleGraph (Fin n)) (f : Fin n → ℕ),
+    (∀ v, 0 < f v) ∧ SumFree G f ∧ Saturated G f ∧ G.edgeSet.ncard = m}
+
+/-- `a(n)`, the least element of `edgeCounts n`. -/
+@[expose] noncomputable def minEdges (n : ℕ) : ℕ := sInf (edgeCounts n)
+
+/-- `level r` is the least `c` with `r + 1 ≤ 2 ^ (c + 1) + c`. -/
+@[expose] noncomputable def level (r : ℕ) : ℕ := sInf {c | r + 1 ≤ 2 ^ (c + 1) + c}
+
+/-- There is a sum-free edge-saturated graph with positive labels on `n` vertices, for every `n`. -/
+theorem edgeCounts_nonempty (n : ℕ) : (edgeCounts n).Nonempty := by
   sorry
 
-/-- The apparent formula `2n - 5` fails from `n = 43` on: a sum-free edge-saturated graph with
-positive labels on `n ≥ 43` vertices has more than `2n - 5` edges. -/
-theorem two_mul_sub_five_lt_edges {V : Type*} [Fintype V] [DecidableEq V] (G : SimpleGraph V)
-    [DecidableRel G.Adj] (f : V → ℕ) (hsf : SumFree G f) (hsat : Saturated G f)
-    (hpos : ∀ v, 0 < f v) (hn : 43 ≤ Fintype.card V) :
-    2 * Fintype.card V - 5 < G.edgeFinset.card := by
+/-- **Exact value** (Sponaugle). -/
+theorem minEdges_eq_sum (n : ℕ) :
+    minEdges n = ∑ r ∈ Finset.Icc 1 n, level r := by
   sorry
 
-/-- Upper bound of order `n log n`: for every `n ≥ 4` there is a sum-free edge-saturated graph
-with positive labels on exactly `n` vertices with at most `(⌊log₂ n⌋ + 2) * n` edges. -/
-theorem exists_edges_le_nlogn (n : ℕ) (hn : 4 ≤ n) :
-    ∃ (W : Type) (_ : Fintype W) (_ : DecidableEq W) (G : SimpleGraph W)
-      (_ : DecidableRel G.Adj) (g : W → ℕ),
-      Fintype.card W = n ∧ SumFree G g ∧ Saturated G g ∧ (∀ w, 0 < g w) ∧
-      G.edgeFinset.card ≤ (Nat.log 2 n + 2) * n := by
+/-- **Closed form** (Sponaugle): `a(n) = c n - 2 ^ (c + 1) - c (c - 3) / 2 + 2`. For every `n` there is
+exactly one such `c`. -/
+theorem closed_form (n c : ℕ) (h₁ : 2 ^ c + c ≤ n + 1) (h₂ : n + 1 ≤ 2 ^ (c + 1) + c) :
+    2 * minEdges n + 2 ^ (c + 2) + c ^ 2 = 2 * c * n + 3 * c + 4 := by
+  sorry
+
+/-- The pattern `2n - 5` of the first terms stops at `n = 9` (Sponaugle). -/
+theorem minEdges_eq_iff {n : ℕ} (hn : 4 ≤ n) : minEdges n = 2 * n - 5 ↔ n ≤ 9 := by
+  sorry
+
+/-- `a(n)` is within `5 n` of `n log₂ n`. -/
+theorem minEdges_bounds {n : ℕ} (hn : 1 ≤ n) :
+    (n : ℝ) * Real.logb 2 n - 5 * n ≤ minEdges n ∧ (minEdges n : ℝ) ≤ n * Real.logb 2 n := by
+  sorry
+
+/-- `a(n)` is asymptotic to `n log₂ n`. -/
+theorem tendsto_minEdges : Filter.Tendsto
+    (fun n : ℕ => (minEdges n : ℝ) / (n * Real.logb 2 n)) Filter.atTop (nhds 1) := by
   sorry
 
 end A399668

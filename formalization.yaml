@@ -3,20 +3,21 @@
 version: "v0.4"
 
 project:
-  name: "Sum-free edge-saturated graphs: the minimum number of edges is Theta(n log n) (OEIS A399668)"
+  name: "Exact minimum number of edges of sum-free edge-saturated graphs (OEIS A399668): formalization of Sponaugle's formula"
   description: >-
     A positive-integer vertex labelling of a finite simple graph is sum-free if no
     vertex label equals the sum of the labels of two or more distinct neighbours,
     and the labelled graph is edge-saturated if adding any missing edge destroys
     this property. OEIS A399668 asks for the minimum number a(n) of edges of such a
-    graph on n vertices; its first nine terms suggest a(n) = 2n - 5. We prove that
-    every such graph on n vertices has at least n(floor(log2 n)/2 - 1)/4 edges, that
-    it has more than 2n - 5 edges once n >= 43, and that for every n >= 4 an explicit
-    construction (labels 1, the powers of two, and odd numbers) has at most
-    (floor(log2 n) + 2) n edges. Hence a(n) = Theta(n log n).
+    graph on n vertices. We formalize the exact formula of Jeff Sponaugle, obtained
+    with Fable 5.2 and posted to the SeqFan mailing list on 17 November 2026; the
+    complete written proof is in his GitHub repository. The formula says that a(n) is the sum over r = 1..n of
+    the least c with r + 1 <= 2^(c+1) + c, with closed form
+    a(n) = c n - 2^(c+1) - c(c-3)/2 + 2 when 2^c + c <= n + 1 <= 2^(c+1) + c.
+    Consequently a(n) = 2n - 5 holds only for 4 <= n <= 9 (n >= 4), and
+    a(n) is asymptotic to n log2 n. No new mathematical result is claimed.
   authors:
-    - name: "Ryosuke Morita"
-      orcid: "0009-0004-1984-8981"
+    - "Ryosuke Morita"
   license: "Apache-2.0"
   responsible_maintainers:
     - "Ryosuke Morita"
@@ -26,15 +27,32 @@ classification:
   msc2020: ["05C35", "05C78"]
 
 sources:
-  - title: "Theta(n log n) bounds for the minimum number of edges of sum-free edge-saturated labelled graphs, and failure of a(n) = 2n - 5 for n >= 43"
-    type: original-proof
-    relationship: other
+  - title: "Reply in the SeqFan thread 'a(n) is the minimum number of edges of any sum-free edge saturated graph with n vertices.', with attached PDF"
+    type: web post
+    authors:
+      - "Jeff Sponaugle"
+    id: "https://groups.google.com/g/seqfan/c/kDUc9-jkNvw"
+    location: "Post of 17 November 2026 (17:13 UTC) with attachment GH39966.pdf"
+    relationship: background
     note: >-
-      The results are first presented in this formalization (and a companion
-      preprint). A literature search on 2026-12-31 (OEIS full text, GitHub code
-      search, web search including arXiv, Palomar and Hexagon, with alternative
-      terminology) found no earlier treatment of this problem; novelty is therefore
-      believed but not established.
+      First announcement. The post says that the problem was given to Fable 5.2, that
+      the PDF claims a closed form, that an exhaustive search agrees up to n = 71, and
+      that "more rigor is needed".
+    author_endorsement: not-contacted
+  - title: "Minimum number of edges of a sum-free edge saturated graph on n vertices (README of jeffsponaugle/Mathpub, directory A39966E)"
+    type: web page
+    authors:
+      - "Jeff Sponaugle"
+    id: "https://github.com/jeffsponaugle/Mathpub/blob/7d01b49b878583aa3efa7a20c87d79ec3ddbf3f5/A39966E/README.md"
+    location: "A39966E/README.md at commit 7d01b49b878583aa3efa7a20c87d79ec3ddbf3f5 (12 December 2026), read 31 December 2026"
+    relationship: formalizes
+    note: >-
+      The complete written proof followed here: formula, closed form, range of
+      a(n) = 2n - 5, growth n log2 n - Theta(n), optimal construction and lower bound.
+      Two differences: the count of repeated labels uses a shorter argument, and
+      inside each level of the construction the power of two is placed first, with the
+      edge count adapted to that order.
+    author_endorsement: not-contacted
   - title: "A399668: a(n) is the minimum number of edges of any sum-free edge saturated graph with n vertices"
     type: other
     contributors:
@@ -51,15 +69,13 @@ related_formalizations: []
 
 status:
   scope: >-
-    Formalized: the definitions of sum-free labelling and edge-saturation exactly as
-    in Challenge.lean; the lower bound n * (floor(log2 n) / 2 - 1) <= 4|E| for every
-    sum-free edge-saturated graph with positive labels on n vertices; the bound
-    |E| > 2n - 5 for n >= 43; and, for every n >= 4, the existence of such a graph on
-    n vertices with |E| <= (floor(log2 n) + 2) n. The sequence a(n) itself is not
-    defined in Lean; the theorems bound every admissible graph from below and give
-    an admissible graph from above, which is equivalent to bounding a(n). Not
-    formalized: the computer verification of a(1..9) and the numerical estimates of
-    the best constants.
+    Formalized: the definitions of sum-free labelling, edge-saturation and a(n) as in
+    Challenge.lean; the exact value of a(n) for every n; its closed form; the
+    equivalence of a(n) = 2n - 5 with n <= 9 for n >= 4; explicit bounds
+    n log2 n - 5n <= a(n) <= n log2 n; and a(n) / (n log2 n) -> 1. Sponaugle's README
+    states a(n) = n log2 n - Theta(n), which contains the last item; the explicit
+    constants were worked out here. The Theta(n) error term is formalized only from
+    one side, as a lower bound a(n) >= n log2 n - 5n.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: []
@@ -67,61 +83,75 @@ status:
 automation:
   methods:
     - method: agent
-      models: ["Claude Opus 5.5"]
+      models: ["Claude Opus 5.5", "Claude Opus 5.6"]
       framework: "Claude Code (cloud session)"
       tool_setup: >-
-        The AI agent proposed the problem in a shortlist, found the conjecture's
-        failure and the n log n bounds, wrote the informal proofs, the Lean proofs
-        and this metadata, and ran exhaustive searches (nauty geng + Z3) to check
-        a(1..9). The human author chose the topic and the overall approach
-        (an open OEIS problem, verified in Lean), followed the proof through a
-        Japanese explainer written by the agent, and did not read the Lean code.
+        The AI agent first proved weaker bounds independently, then found Sponaugle's
+        earlier and stronger result in a novelty check. At the human author's decision
+        it then formalized that result. The agent wrote the Lean proofs and this
+        metadata. The human author chose the topic and the decision to formalize
+        Sponaugle's formula, and did not read the Lean code.
       cost:
         wall_time: "about one day of agent sessions"
         spend_usd: "subscription-based"
         hardware: "cloud container"
       prompting_notes: >-
-        High-level requests in Japanese (find a less-competitive open problem,
-        pursue it, verify in Lean); no step-by-step mathematical guidance.
+        High-level requests in Japanese; no step-by-step mathematical guidance.
+    - method: agent
+      models: ["Claude Fable 5.2"]
+      framework: "Claude Code (cloud session)"
+      tool_setup: >-
+        Separate AI review of the companion note, the Challenge statements, the
+        sources and the build, including an independent computation of small cases.
+        It found no mathematical error; its corrections to the attribution were applied.
   spend_usd: "subscription-based"
   notes: >-
-    The mathematics and the Lean development were produced by an AI agent under
-    the direction of the human author. The author's own check was a reading of
-    the informal argument; the Lean code was not reviewed by a human, and its
-    correctness rests on the Lean kernel and Comparator.
+    The Lean code was not reviewed by a human; its correctness rests on the Lean
+    kernel and Comparator.
 
 fidelity:
   divergences: >-
     None known. Labels are natural numbers with an explicit positivity hypothesis;
     repetitions are allowed, as in the OEIS definition. "Two or more distinct,
     adjacent vertices" is read as two or more distinct neighbours of the vertex in
-    question, which reproduces the OEIS terms a(1..9).
+    question. The closed form is stated without subtraction or division.
 
 review:
-  status: "self-assessed (informal read-through by the author; Lean code not human-reviewed)"
-  reviewers:
-    - "Ryosuke Morita (read the informal argument only)"
+  status: "self-assessed, with a separate AI review (no human review)"
+  reviewers: []
   notes: >-
-    The Challenge statements were checked against the OEIS wording; Comparator
-    (Lean kernel, con-ron, NanoDa) accepts the Solution with only the standard axioms.
+    The formula was checked against the OEIS terms a(1..9); Comparator (Lean kernel,
+    con-ron, NanoDa) accepts the Solution with only the standard axioms.
 
 alignment:
   namespace: "A399668"
   statements:
-    - source: "Lower bound of order n log n"
-      lean: "A399668.edges_lower_nlogn"
+    - source: "a(n) is a minimum over a nonempty set"
+      lean: "A399668.edgeCounts_nonempty"
       module: "Challenge"
       status: proved
-      note: "n * (Nat.log 2 n / 2 - 1) <= 4 * |E|, natural-number division and truncated subtraction."
-    - source: "a(n) > 2n - 5 for n >= 43"
-      lean: "A399668.two_mul_sub_five_lt_edges"
+    - source: "Sponaugle: a(n) as a sum of n terms"
+      lean: "A399668.minEdges_eq_sum"
       module: "Challenge"
       status: proved
-      note: "Disproves the pattern a(n) = 2n - 5 suggested by the listed terms."
-    - source: "Upper bound of order n log n by an explicit construction"
-      lean: "A399668.exists_edges_le_nlogn"
+      note: "level r is the least c with r + 1 <= 2^(c+1) + c."
+    - source: "Sponaugle: closed form"
+      lean: "A399668.closed_form"
       module: "Challenge"
       status: proved
-      note: "For every n >= 4, a graph on exactly n vertices with at most (Nat.log 2 n + 2) * n edges."
+      note: "Stated as 2 a(n) + 2^(c+2) + c^2 = 2 c n + 3 c + 4."
+    - source: "Sponaugle: a(n) = 2n - 5 only for 4 <= n <= 9"
+      lean: "A399668.minEdges_eq_iff"
+      module: "Challenge"
+      status: proved
+      note: "For n >= 4."
+    - source: "Explicit form of Sponaugle's a(n) = n log2 n - Theta(n): bounds with constants worked out here"
+      lean: "A399668.minEdges_bounds"
+      module: "Challenge"
+      status: proved
+    - source: "Weaker form of Sponaugle's a(n) = n log2 n - Theta(n): leading term"
+      lean: "A399668.tendsto_minEdges"
+      module: "Challenge"
+      status: proved
 
-acknowledgements: "Lean 4 and Mathlib; nauty and Z3 for the computer checks of small cases; Gordon Hamilton for posing the problem on the OEIS."
+acknowledgements: "Jeff Sponaugle for the formula and the written proof; Gordon Hamilton for posing the problem; the developers of Lean 4 and Mathlib."

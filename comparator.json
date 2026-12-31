@@ -2,11 +2,18 @@
   "challenge_module": "Challenge",
   "solution_module": "Solution",
   "theorem_names": [
-    "A399668.edges_lower_nlogn",
-    "A399668.two_mul_sub_five_lt_edges",
-    "A399668.exists_edges_le_nlogn"
+    "A399668.edgeCounts_nonempty",
+    "A399668.minEdges_eq_sum",
+    "A399668.closed_form",
+    "A399668.minEdges_eq_iff",
+    "A399668.minEdges_bounds",
+    "A399668.tendsto_minEdges"
   ],
   "definition_names": [],
-  "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
   "enable_nanoda": true
 }

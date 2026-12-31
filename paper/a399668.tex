@@ -12,10 +12,9 @@
 \theoremstyle{remark}
 \newtheorem{remark}[theorem]{Remark}
 
-\newcommand{\Nm}{N^{-}}
-\newcommand{\dm}{d^{-}}
+\newcommand{\lev}{\operatorname{lev}}
 
-\title{Sum-free edge-saturated labelled graphs have $\Theta(n\log n)$ edges}
+\title[A Lean formalization of Sponaugle's formula]{A Lean formalization of Sponaugle's exact formula for sum-free edge-saturated graphs}
 \author{Ryosuke Morita}
 \address{Independent Researcher}
 \email{rmorita.personal@gmail.com}
@@ -29,11 +28,10 @@ Label the vertices of a finite simple graph with positive integers. The labellin
 sum-free if no vertex label equals the sum of the labels of two or more distinct neighbours
 of that vertex, and the labelled graph is edge-saturated if adding any missing edge
 destroys this property. OEIS A399668 asks for the minimum number $a(n)$ of edges of such a
-graph on $n$ vertices; its first nine terms $0,1,2,3,5,7,9,11,13$ suggest $a(n)=2n-5$ for
-$n\ge 4$. We show that $n(\lfloor\log_2 n\rfloor/2-1)\le 4a(n)$ for all $n$, that
-$a(n)>2n-5$ for all $n\ge 43$, and that $a(n)\le(\lfloor\log_2 n\rfloor+2)\,n$ for all
-$n\ge 4$. Hence $a(n)=\Theta(n\log n)$. All three statements are formally verified in
-Lean~4 with Mathlib.
+graph on $n$ vertices. In November 2026 J.~Sponaugle, using the AI model Fable~5.2, posted an
+exact formula for $a(n)$, and he later published a written proof. We present a proof of this
+formula that has been fully verified in Lean~4 with Mathlib. It follows Sponaugle's proof, with
+a shorter argument at one step of the lower bound. We claim no new value of or bound on $a(n)$.
 \end{abstract}
 
 \maketitle
@@ -55,231 +53,219 @@ The sequence A399668 in the OEIS~\cite{oeis}, contributed by Gordon Hamilton, is
 \[
   a(n)=\min\{\,|E(G)| : |V(G)|=n,\ (G,f)\text{ sum-free and edge-saturated for some }f\,\}.
 \]
-The entry lists $a(1),\dots,a(9)=0,1,2,3,5,7,9,11,13$. We read ``two or more distinct,
-adjacent vertices'' in the entry as ``two or more distinct neighbours of the vertex in
-question''; this agrees with the examples in the entry, and we have recomputed the nine
-listed terms under this reading (Section~\ref{sec:computation}). The listed values fit
-$a(n)=2n-5$ for $4\le n\le 9$. Our main result shows that this pattern breaks down and
-determines the order of growth.
+The entry lists $a(1),\dots,a(9)=0,1,2,3,5,7,9,11,13$, which fits $a(n)=2n-5$ for
+$4\le n\le 9$. Hamilton announced the problem on the SeqFan mailing list on November 17, 2026.
+On the same day Sponaugle~\cite{post} replied that he had given the problem to the AI model
+Fable~5.2. He attached a PDF with a closed form and a proof, reported that an exhaustive search agrees with it up
+to $n=71$, and added that ``more rigor is needed''. A complete written proof is in the README of his
+repository~\cite{sponaugle}. That README is the source of Theorem~\ref{thm:main} and of the proof
+followed here.
 
-\begin{theorem}\label{thm:main}
-Let $(G,f)$ be a sum-free edge-saturated labelled graph with $n$ vertices. Then
-\begin{enumerate}
-\item $n\bigl(\lfloor\log_2 n\rfloor/2-1\bigr)\le 4|E(G)|$, where $\lfloor\log_2 n\rfloor/2$
-  is rounded down and $x-1$ is truncated at $0$;
-\item $5n\le 2|E(G)|+52$; in particular $|E(G)|>2n-5$ whenever $n\ge 43$.
-\end{enumerate}
-Moreover, for every $n\ge 4$ there is a sum-free edge-saturated labelled graph on $n$
-vertices with at most $(\lfloor\log_2 n\rfloor+2)\,n$ edges.
+For $r\ge1$ let $\lev(r)$ be the least integer $c\ge0$ with $r+1\le 2^{c+1}+c$.
+
+\begin{theorem}[Sponaugle~\cite{sponaugle}]\label{thm:main}
+For every $n\ge0$,
+\[
+  a(n)=\sum_{r=1}^{n}\lev(r).
+\]
+If $c$ is the integer with $2^c+c\le n+1\le 2^{c+1}+c$, then
+\[
+  a(n)=cn-2^{c+1}-\frac{c(c-3)}2+2 .
+\]
+For $n\ge4$ we have $a(n)=2n-5$ if and only if $n\le9$.
 \end{theorem}
 
-\begin{corollary}
-$a(n)=\Theta(n\log n)$, and $a(n)>2n-5$ for every $n\ge 43$.
+The next terms are $a(10)=16$, $a(11)=19$ and $a(12)=22$. Sponaugle's
+README also states that $a(n)=n\log_2n-\Theta(n)$. We verify the following explicit
+estimates, whose constants we worked out from the closed form.
+
+\begin{corollary}\label{cor:asym}
+For $n\ge1$ we have $n\log_2n-5n\le a(n)\le n\log_2n$. In particular $a(n)\sim n\log_2n$.
 \end{corollary}
 
-Theorem~\ref{thm:main} has been formalised in Lean~4 with Mathlib
-(Section~\ref{sec:lean}). We are not aware of earlier work on this problem; see
-Section~\ref{sec:related}.
+The contribution of this note is the formal verification of Theorem~\ref{thm:main} and
+Corollary~\ref{cor:asym} in Lean~4 (Section~\ref{sec:lean}). Before learning of
+Sponaugle's post we had proved the weaker statements $a(n)=\Theta(n\log n)$ and
+$a(n)>2n-5$ for $n\ge43$; the theorem above supersedes them.
 
 \section{Basic lemmas}
 
-Fix a sum-free edge-saturated labelled graph $(G,f)$. For a vertex $u$ let
-$\Nm(u)=\{w\in N(u): f(w)<f(u)\}$ and $\dm(u)=|\Nm(u)|$, and let
-$c(u)=|\{w\in V: f(w)=f(u)\}|$ be the size of the label class of $u$.
+Fix a sum-free edge-saturated labelled graph $(G,f)$ with $n$ vertices. For a vertex $u$ let
+$D(u)=\{w\in N(u): f(w)<f(u)\}$ and $d(u)=|D(u)|$.
 
-\begin{lemma}\label{lem:witness}
-Let $u\ne v$ be non-adjacent. Then, after possibly swapping $u$ and $v$, there is a
-nonempty set $S\subseteq N(u)$ with $v\notin S$ and $f(u)=f(v)+\sum_{w\in S}f(w)$.
+\begin{lemma}\label{lem:basic}
+Let $u\ne v$ be non-adjacent. Then $f(u)\ne f(v)$, and if $f(u)>f(v)$, then $f(u)-f(v)$ is
+the sum of the labels of a nonempty subset of $D(u)$.
 \end{lemma}
 
 \begin{proof}
 By saturation there are a vertex $x$ and a set $T$ of at least two neighbours of $x$ in
 $G+uv$ with $\sum_{T}f=f(x)$. Since $f$ is sum-free on $G$, some $y\in T$ is a neighbour of
-$x$ only through the new edge, so $\{x,y\}=\{u,v\}$. Take $S=T\setminus\{y\}$. \end{proof}
-
-\begin{lemma}\label{lem:clique}
-If $u\ne v$ and $f(u)=f(v)$, then $u$ and $v$ are adjacent. Hence each label class is a
-clique.
-\end{lemma}
-
-\begin{proof}
-Otherwise Lemma~\ref{lem:witness} gives $f(u)=f(v)+s$ with $s\ge 1$ (labels are positive),
-which is impossible. \end{proof}
-
-\begin{lemma}\label{lem:diff}
-If $u,v$ are non-adjacent and $f(u)>f(v)$, then $f(u)-f(v)$ is the sum of the labels of a
-nonempty subset of $\Nm(u)$.
-\end{lemma}
-
-\begin{proof}
-In Lemma~\ref{lem:witness} the roles cannot be swapped, because $f(v)=f(u)+s$ with $s\ge1$
-contradicts $f(u)>f(v)$. So $f(u)-f(v)=\sum_S f$ with $\emptyset\ne S\subseteq N(u)$. Each
-$w\in S$ satisfies $f(w)\le f(u)-f(v)<f(u)$, so $S\subseteq\Nm(u)$. \end{proof}
-
-\begin{lemma}\label{lem:rank}
-Let $u\in V$, and let $j$ be the number of distinct label values smaller than $f(u)$. Then
-\[
-  j+1\le \dm(u)+2^{\dm(u)}\qquad\text{and}\qquad \deg(u)\ge c(u)-1+\dm(u).
-\]
-\end{lemma}
-
-\begin{proof}
-At most $\dm(u)$ of the $j$ smaller label values occur on $\Nm(u)$. Each remaining value
-$\ell$ is carried by a vertex $v$ not adjacent to $u$, so by Lemma~\ref{lem:diff} the
-number $f(u)-\ell$ is a nonempty subset sum of the labels on $\Nm(u)$. Distinct $\ell$ give
-distinct differences, and there are at most $2^{\dm(u)}-1$ nonempty subsets, so
-$j-\dm(u)\le 2^{\dm(u)}-1$. For the degree bound, the other $c(u)-1$ vertices of the label
-class of $u$ are neighbours of $u$ by Lemma~\ref{lem:clique}, and they are disjoint from
-$\Nm(u)$. \end{proof}
-
-\section{Lower bounds}
-
-\begin{lemma}\label{lem:key}
-For every integer $D\ge 0$, at most $(D+2^D)D$ vertices have degree less than $D$.
-Consequently $(n-(D+2^D)D)\,D\le 2|E|$ (with truncated subtraction).
-\end{lemma}
-
-\begin{proof}
-Let $L$ be the set of vertices of degree less than $D$ and let $u\in L$. By
-Lemma~\ref{lem:rank}, $\dm(u)<D$ and $c(u)\le D$, and the number of label values smaller
-than $f(u)$ is less than $\dm(u)+2^{\dm(u)}\le D+2^D=:M$. In particular each label value
-used on $L$ has fewer than $M$ smaller label values used on $L$, so at most $M$ label
-values occur on $L$. Each label class meets $L$ in at most $D$ vertices, so $|L|\le MD$.
-The vertices outside $L$ have degree at least $D$, and $2|E|=\sum_u\deg(u)$.
+$x$ only through the new edge, so $\{x,y\}=\{u,v\}$. Put $S=T\setminus\{y\}\ne\emptyset$; then
+$f(x)=f(y)+\sum_S f>f(y)$. Hence the labels differ and $x$ is the endpoint with the larger
+label. Each $w\in S$ is a neighbour of $x$ in $G$ and satisfies $f(w)\le f(x)-f(y)<f(x)$.
 \end{proof}
 
-\begin{proof}[Proof of Theorem~\ref{thm:main}(1)]
-Put $D=\lfloor\log_2 n\rfloor/2-1$ (rounded down, truncated at $0$); we may assume
-$D\ge 1$. Then $2^{D+1}\le 2^{\lfloor\log_2 n\rfloor/2}\le\sqrt n$, so
-$D\le 2^D\le\sqrt n/2$ and $D+2^D\le 2^{D+1}\le\sqrt n$; hence $(D+2^D)D\le n/2$. Lemma~\ref{lem:key} yields $nD/2\le 2|E|$. \end{proof}
+In particular every label class is a clique. The next two lemmas count labels.
 
-\begin{proof}[Proof of Theorem~\ref{thm:main}(2)]
-For $j\ge0$ let $h(j)$ be the least $d\ge0$ with $j+1\le d+2^d$, capped at $5$; thus
-$h(0)=0$, $h(j)=1$ for $j\le 2$, $2$ for $j\le5$, $3$ for $j\le10$, $4$ for $j\le19$ and
-$5$ for $j\ge20$. Give each vertex the weight $w(u)=\max\{0,\,6-c(u)-\dm(u)\}$. By
-Lemma~\ref{lem:rank}, $\deg(u)+w(u)\ge 5$ for every $u$, so
-\[
-  5n\le 2|E|+\sum_u w(u).
-\]
-If the label class of $u$ has rank $j$ (that is, $j$ smaller label values exist), then
-$\dm(u)\ge h(j)$ by Lemma~\ref{lem:rank}, so this class of size $c$ contributes at most
-$c\cdot\max\{0,6-c-h(j)\}\le\beta(h(j))$, where $\beta(0),\dots,\beta(5)=9,6,4,2,1,0$
-(a finite check over $1\le c\le 6$). Each rank occurs at most once, and $\beta(h(j))=0$ for
-$j\ge 20$, so $\sum_u w(u)\le\sum_{j=0}^{19}\beta(h(j))=9+2\cdot6+3\cdot4+5\cdot2+9\cdot1=52$.
-Finally $5n-52>4n-10$ exactly when $n\ge 43$. \end{proof}
+\begin{lemma}\label{lem:labels}
+Let $A\subseteq V$ and $d(u)\le t$ for all $u\in A$. Then at most $2^t+t$ different labels
+occur on $A$.
+\end{lemma}
 
-\begin{remark}
-A sharper but less explicit bound comes from minimising
-$\sum_i c_i(c_i-1+h_\infty(i))$ over compositions $n=c_1+\dots+c_t$, where $h_\infty$ is
-$h$ without the cap. Computing this minimum greedily gives about $0.46\,n\log_2 n$ edges
-for large $n$, and it exceeds $2n-5$ for $43\le n\le 2\cdot10^6$, in agreement with
-Theorem~\ref{thm:main}(2). This computation is not part of the formal verification.
-\end{remark}
+\begin{proof}
+Let $u\in A$ have the largest label on $A$. A label $\ell<f(u)$ that occurs in $G$ either
+occurs on $D(u)$, or is carried by a vertex not adjacent to $u$; in the second case $f(u)-\ell$
+is one of at most $2^{d(u)}-1$ nonempty subset sums by Lemma~\ref{lem:basic}. So at most
+$t+2^t-1$ labels are smaller than $f(u)$. \end{proof}
+
+\begin{lemma}\label{lem:repeated}
+Let $A\subseteq V$ and $d(u)\le t$ for all $u\in A$, and suppose that the label of each
+vertex of $A$ occurs at least twice in $G$. Then at most $2^t$ different labels occur on $A$.
+\end{lemma}
+
+\begin{proof}
+We may assume $A\ne\emptyset$. Let $u\in A$ have the largest label on $A$ and write $D=D(u)$.
+Let $K$ be the set of labels that occur at least twice on $D$, and for $\ell\in K$ choose
+different $a_\ell,b_\ell\in D$ with label $\ell$. Consider a label $\ell$ on $A$ that is not
+in $K$. We claim that $\ell=f(u)-\sum_{w\in S}f(w)$ for some $S\subseteq D$. For $\ell=f(u)$ take
+$S=\emptyset$. If $\ell<f(u)$, then $\ell$ occurs at least twice in $G$ but not twice on $D$,
+so some vertex with label $\ell$ lies outside $D$. It is not adjacent to $u$, and
+Lemma~\ref{lem:basic} gives $S$.
+
+If $S=\{b_m\}$ for some $m\in K$, we can replace it by $\{a_m\}$, which has the same sum. The
+set $\{a_m\}$ is not of the form $\{b_{m'}\}$, because $m'\ne m$ would give a different label.
+So the labels outside $K$ come from at most $2^{|D|}-|K|$ sets $S$, and the total number of
+labels is at most $|K|+2^{|D|}-|K|\le2^t$. \end{proof}
+
+\section{Lower bound}
+
+Order the vertices by label, with ties broken in a fixed way. For a vertex $u$ let $e(u)$ be the
+number of earlier vertices with the same label, and $b(u)=d(u)+e(u)$. As label classes are
+cliques, $b(u)$ is the number of neighbours of $u$ that come before $u$, so
+$|E|=\sum_u b(u)$.
+
+\begin{lemma}\label{lem:count}
+For every $c\ge0$, at most $2^{c+1}+c-1$ vertices satisfy $b(u)\le c$.
+\end{lemma}
+
+\begin{proof}
+For $0\le i\le c$ let $A_i$ be the set of vertices with $b(u)\le c$ and $e(u)=i$. Vertices of
+$A_i$ have different labels and satisfy $d(u)\le c-i$. By Lemma~\ref{lem:labels},
+$|A_0|\le 2^c+c$. If $i\ge1$, the labels on $A_i$ occur at least twice, so
+$|A_i|\le 2^{c-i}$ by Lemma~\ref{lem:repeated}. The sum is
+$2^c+c+(2^{c-1}+\dots+1)=2^{c+1}+c-1$. \end{proof}
+
+By definition $\lev(r)>c$ holds exactly when $r>2^{c+1}+c-1$. Lemma~\ref{lem:count} therefore
+gives $|\{u:b(u)>c\}|\ge|\{r\le n:\lev(r)>c\}|$ for every $c$, and summing over $c\ge0$ yields
+\begin{equation}\label{eq:lower}
+  |E|=\sum_u b(u)\ \ge\ \sum_{r=1}^n\lev(r).
+\end{equation}
 
 \section{The construction}
 
-Let $k\ge1$ and $0\le m<2^k$. The vertex set consists of the integers
+Consider the infinite sequence of labels, arranged in levels,
 \[
-  1,2,4,\dots,2^k\quad\text{and}\quad 3,5,\dots,2m+1,
+  1\ \big|\ 2,\,1,\,3\ \big|\ 4,\,1,\,3,\,5,\,7\ \big|\ 8,\,1,\,3,\,5,\dots,15\ \big|\ \cdots
 \]
-each labelled by itself, so there are $n=k+1+m$ vertices. The powers of two form a clique,
-and each odd vertex $x$ is joined to every power $2^i$ with $2\le 2^i<x$. There are no
-other edges.
+Level $0$ consists of one vertex $o$ with label $1$. For $c\ge1$, level $c$ consists of a vertex
+with label $2^c$ followed by $2^c$ vertices with the labels $1,3,\dots,2^{c+1}-1$. The $r$-th
+vertex has level $\lev(r)$. This is the graph of~\cite{sponaugle}, except that there the vertex
+$2^c$ stands after the labels $1,3,\dots,2^c-1$ of its level. The first $n$ vertices can therefore form a
+different graph here, and the edge count below is adapted to our order. Join two vertices if
+\begin{enumerate}
+\item both labels are powers of two greater than $1$; or
+\item their labels are equal and odd; or
+\item one label is a power $2^j$ with $j\ge1$ and the other is an odd number greater than $2^j$; or
+\item one of them is $o$ and the other has label $2^j$ with $j\ge1$.
+\end{enumerate}
+Let $G_n$ be the induced graph on the first $n$ vertices.
 
-\emph{Sum-free.} The smaller neighbours of an odd vertex are all even, so their sums are
-even. The smaller neighbours of $2^a$ are $1,2,\dots,2^{a-1}$, whose total is $2^a-1$.
-Vertex $1$ has no smaller neighbour. Larger neighbours never help, so no forbidden sum
-occurs.
+\emph{Sum-free.} All labels in a forbidden sum at $x$ are smaller than the label of $x$. The
+smaller neighbours of an odd vertex have even labels. The smaller neighbours of the vertex
+$2^c$ have the different labels $1,2,\dots,2^{c-1}$ with total at most $2^c-1$.
 
-\emph{Saturated.} By Lemma~\ref{lem:witness} it suffices to exhibit, for each non-adjacent
-pair $u,v$ with $f(u)>f(v)$, a nonempty set of neighbours of $u$, not containing $v$, whose
-labels sum to $f(u)-f(v)$; together with $v$ this is a forbidden sum at $u$ in $G+uv$.
-There are three kinds of pairs.
-(i) Odd $x>y$: $x-y$ is even and less than $x$, so its binary digits give powers $2^i$
-with $2\le 2^i<x$.
-(ii) Odd $x$ and a power $2^a>x$: $2^a-x$ is odd and less than $2^a$, so its binary digits
-give $1$ and powers below $2^a$, all neighbours of $2^a$.
-(iii) Odd $x$ and the vertex $1$: $x-1$ is even and at most $2m<2^{k+1}$, so its binary
-digits give powers $2^i$ with $2\le2^i<x$.
+\emph{Saturated.} Let $u,v$ be non-adjacent. Their labels differ, say $f(u)>f(v)$; then $f(v)$ is
+odd, and $v\ne o$ if $f(u)$ is even. It suffices to find a nonempty set $S$ of neighbours of
+$u$ with $v\notin S$ and $\sum_Sf=f(u)-f(v)$. Write $f(u)-f(v)$ as a sum of different powers of
+two. If $f(u)$ is odd, then $1$ is not used and each power $2^j$ that is used is less than
+$f(u)$; the vertices with labels $2^j$ are neighbours of $u$, and come before $u$. If
+$f(u)=2^c$, all powers used are less than $2^c$, and we take the vertices with these labels
+for $2^j$ with $j\ge1$ and the vertex $o$ for $1$. They come before $u$, so they
+belong to $G_n$.
 
-\emph{Edge count.} Every edge contains a power of two, and there are $k+1$ of them, so
-$|E|\le(k+1)n$. Given $n\ge4$, take $k=\lfloor\log_2 n\rfloor+1$ and $m=n-1-k$; then
-$0\le m<2^k$ and $|E|\le(\lfloor\log_2 n\rfloor+2)\,n$. This proves the last part of
-Theorem~\ref{thm:main}.
+\emph{Edge count.} We show that the vertex $u$ of level $c$ has at most $c$ neighbours that are
+earlier in the order by label, ties broken by position. If $f(u)=2^c$, these are among $o$ and
+the vertices $2,4,\dots,2^{c-1}$. If $f(u)=2m+1$ is odd, with $m<2^c$, these are the vertices
+$2^j$ with $j\ge1$ and $2^j<2m+1$, and earlier vertices with the same label. Let $h$ be the number
+of the former. The label $2m+1$ occurs only in levels $\ge h$, because level $i$ contains odd
+labels up to $2^{i+1}-1$ only. So the same label occurs in at most $c-h$ earlier levels, once
+in each, and the total is at most $c$. Hence $G_n$ has at most $\sum_{r\le n}\lev(r)$ edges, and
+with \eqref{eq:lower} this proves the first formula of Theorem~\ref{thm:main}.
 
-\begin{remark}
-Counting edges exactly, $|E|=\binom{k+1}{2}+\sum_{x}\lfloor\log_2 x\rfloor$ over odd
-$x\in[3,2m+1]$. Optimising $k$ gives about $0.94\,n\log_2 n$ edges, and at most
-$n\log_2 n$ for $5\le n\le10^6$ (checked by computer). We do not know the limit of
-$a(n)/(n\log_2 n)$, if it exists.
-\end{remark}
+\section{Closed form and growth}
+
+The closed form follows by induction on $n$: if $n+2\le 2^{c+1}+c$ the right-hand side
+increases by $c=\lev(n+1)$, and at $n+2=2^{c+1}+c+1$, where $c$ is replaced by $c+1$, it increases
+by $c+1$. For the last claim, the closed form with $c=1$ and $c=2$ gives $a(4)=3$ and
+$a(n)=2n-5$ for $5\le n\le9$, while $a(10)=16>15$ and $\lev(r)\ge2$ for $r\ge5$, so
+$a(n)>2n-5$ for $n\ge10$.
+
+For Corollary~\ref{cor:asym} let $n\ge1$ and let $c$ be as in Theorem~\ref{thm:main}. Then
+$2^c\le n\le2^{c+2}$, so $c\le\log_2n\le c+2$. The closed form gives $a(n)\le cn$, and also
+$2a(n)\ge 2cn-6n$, because $c^2\le 2^{c+1}+3c$. Hence
+$a(n)\ge cn-3n\ge n\log_2n-5n$.
 
 \section{Formal verification}\label{sec:lean}
 
-All statements of Theorem~\ref{thm:main} are proved in Lean~4 (v4.37.1) with Mathlib,
-without \texttt{sorry} and using only the standard axioms \texttt{propext},
-\texttt{Classical.choice} and \texttt{Quot.sound}. The statement file defines
-\texttt{SumFree} and \texttt{Saturated} exactly as in Definition~\ref{def:main}, with
-labels in $\mathbb{N}$ and an explicit positivity hypothesis, and states
+Theorem~\ref{thm:main} and Corollary~\ref{cor:asym} are proved in Lean~4 (v4.37.1) with Mathlib, without \texttt{sorry} and
+using only the standard axioms \texttt{propext}, \texttt{Classical.choice} and
+\texttt{Quot.sound}. The statement file defines \texttt{SumFree} and \texttt{Saturated} as in
+Definition~\ref{def:main}, with labels in $\mathbb{N}$ and an explicit positivity hypothesis,
+defines \texttt{minEdges n} as the least number of edges over all admissible graphs on
+\texttt{Fin n}, and states
 \begin{center}
 \begin{tabular}{ll}
 \toprule
-Lean name & statement\\
+Lean name (namespace \texttt{A399668}) & statement\\
 \midrule
-\texttt{A399668.edges\_lower\_nlogn} & Theorem~\ref{thm:main}(1)\\
-\texttt{A399668.two\_mul\_sub\_five\_lt\_edges} & $|E|>2n-5$ for $n\ge43$\\
-\texttt{A399668.exists\_edges\_le\_nlogn} & the construction\\
+\texttt{edgeCounts\_nonempty} & admissible graphs exist for every $n$\\
+\texttt{minEdges\_eq\_sum} & Theorem~\ref{thm:main}, sum formula\\
+\texttt{closed\_form} & Theorem~\ref{thm:main}, closed form\\
+\texttt{minEdges\_eq\_iff} & Theorem~\ref{thm:main}, $a(n)=2n-5\iff n\le9$ for $n\ge4$\\
+\texttt{minEdges\_bounds} & Corollary~\ref{cor:asym}, bounds\\
+\texttt{tendsto\_minEdges} & Corollary~\ref{cor:asym}, $a(n)/(n\log_2n)\to1$\\
 \bottomrule
 \end{tabular}
 \end{center}
-The proofs follow the argument above. Comparator, with the Lean kernel and the independent
-kernels con-ron and NanoDa, accepts the proofs against the statements.
-The development is available at
+Comparator, with the Lean kernel and the independent kernels con-ron and NanoDa, accepts the
+proofs against the statements. The development is available at
 \url{https://github.com/rmorita-research/sum-free-saturated-graphs}.
 
-\section{Computations}\label{sec:computation}
-
-We recomputed $a(1),\dots,a(9)$ by enumerating all non-isomorphic graphs with nauty's
-\texttt{geng}~\cite{nauty} and deciding, for each graph, whether a suitable labelling
-exists with the SMT solver Z3~\cite{z3}. The conditions are linear integer constraints, so
-the decision does not bound the labels. In particular no graph with $n\le 9$ vertices and
-at most $2n-6$ edges admits such a labelling (for $n=9$ this covers $12\,256$ graphs).
-These computations are not formally verified. The value $a(10)$ remains open; our bounds
-give $10\le a(10)\le 20$.
-
-\section{Related work}\label{sec:related}
-
-We searched the OEIS, GitHub, arXiv and the web, including the Palomar registry and
-Hexagon, also under alternative terms (vertex labels avoiding neighbour subset sums,
-neighbourhood sums, saturation of labelled graphs). We found no earlier work on this
-problem. Problems with similar names are different: \emph{sum labellings} in the sense of
-Harary, where an edge is present when the sum of two labels is another label (see
-e.g.~\cite{spum}); regular saturated graphs built from sum-free sets~\cite{regsat}; and
-the neighbour sum property, where every value equals the sum over all
-neighbours~\cite{nsum}. We could not search Palomar and Hexagon directly, so our search is
-not exhaustive.
+The formula, the infinite graph and the strategy of the lower bound are
+Sponaugle's~\cite{sponaugle}. The proof of Lemma~\ref{lem:repeated}, the order inside the levels
+and the constants in Corollary~\ref{cor:asym} are ours. We searched the OEIS, SeqFan, the
+Palomar registry, Hexagon, GitHub and the web on December 31, 2026 and found no earlier Lean
+proof of the formula; such a search cannot rule one out.
 
 \section*{Methodology and use of AI}
-The problem was selected from the OEIS, and the results, proofs, Lean formalisation,
-computations and the text of this note were produced by an AI agent (Claude Opus~5.5,
-running in Claude Code) at the request of the author. The author chose the topic and the
-overall approach (an open OEIS problem, with formal verification in Lean), followed the
-proofs through an informal explainer written by the agent, and did not read the Lean code.
-The author understands some, but not all, parts of this note. Every statement of
-Theorem~\ref{thm:main} is checked by the Lean formalisation; the computations of
-Section~\ref{sec:computation} and the numerical remarks are not.
+The proofs written here, the Lean formalisation and the text of this note were produced by an AI
+agent (Claude Opus~5.5 and Claude Opus~5.6, running in Claude Code) at the request of the author.
+The author chose the topic, decided to formalise Sponaugle's result, and did not read the Lean
+code. A separate AI review by Claude Fable~5.2 checked the note, the formal statements and the
+sources, and its corrections were applied; no human has reviewed the Lean code. Every statement of Theorem~\ref{thm:main} and Corollary~\ref{cor:asym} is checked by the
+Lean formalisation.
 
 \begin{thebibliography}{9}
 \bibitem{oeis} OEIS Foundation Inc., \emph{The On-Line Encyclopedia of Integer Sequences},
   sequence A399668, \url{https://oeis.org/A399668}.
-\bibitem{nauty} B.~D. McKay and A.~Piperno, Practical graph isomorphism, II,
-  \emph{J. Symbolic Comput.} \textbf{60} (2014), 94--112.
-\bibitem{z3} L.~de Moura and N.~Bj{\o}rner, Z3: an efficient SMT solver, in
-  \emph{TACAS 2008}, Lecture Notes in Comput. Sci. \textbf{4963}, Springer, 2008, 337--340.
-\bibitem{spum} The spum and sum-diameter of graphs, arXiv:2107.09025.
-\bibitem{regsat} Regular saturated graphs and sum-free sets, arXiv:2103.08831.
-\bibitem{nsum} S.~Dutta and S.~Gupta, The neighbour sum problem on trees,
-  arXiv:2506.23965.
+\bibitem{post} J.~Sponaugle, reply with attachment \texttt{GH39966.pdf} in the thread ``a(n) is the
+  minimum number of edges of any sum-free edge saturated graph with n vertices.'', SeqFan mailing
+  list, November 17, 2026, \url{https://groups.google.com/g/seqfan/c/kDUc9-jkNvw}.
+\bibitem{sponaugle} J.~Sponaugle, \emph{Minimum number of edges of a sum-free edge saturated graph on
+  $n$ vertices}, README of directory \texttt{A39966E} in
+  \url{https://github.com/jeffsponaugle/Mathpub}, commit \texttt{7d01b49}, December 12, 2026;
+  accessed December 31, 2026.
 \end{thebibliography}
 
 \end{document}

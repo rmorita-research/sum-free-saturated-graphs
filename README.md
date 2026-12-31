@@ -1,9 +1,16 @@
-# Sum-free edge-saturated graphs (OEIS A399668)
+# Sum-free edge-saturated graphs (OEIS A399668): a Lean formalization
 
-This Lean 4 / Mathlib project proves that the minimum number of edges of a sum-free
-edge-saturated labelled graph on `n` vertices, the sequence
-[OEIS A399668](https://oeis.org/A399668), grows like `n log n`. It also shows that the
-pattern `a(n) = 2n - 5` suggested by the first nine terms fails for every `n ≥ 43`.
+This Lean 4 / Mathlib project formalizes the exact formula for
+[OEIS A399668](https://oeis.org/A399668), the minimum number `a(n)` of edges of a sum-free
+edge-saturated labelled graph on `n` vertices.
+
+**The formula is not ours.** It is due to Jeff Sponaugle, who obtained it with the
+AI model Fable 5.2. He [posted it to the SeqFan mailing list](https://groups.google.com/g/seqfan/c/kDUc9-jkNvw)
+on 17 November 2026 with a PDF and an exhaustive check up to `n = 71`, adding that "more rigor is
+needed". A complete written proof is in the
+[README of his repository](https://github.com/jeffsponaugle/Mathpub/blob/7d01b49b878583aa3efa7a20c87d79ec3ddbf3f5/A39966E/README.md)
+(directory `A39966E`, commit `7d01b49`, 12 December 2026). This project follows that proof and
+checks it by machine.
 
 ## The problem
 
@@ -14,59 +21,62 @@ Label the vertices of a finite simple graph with positive integers (labels may r
 * The labelled graph is **edge-saturated** if adding any missing edge destroys
   sum-freeness.
 
-`a(n)` is the minimum number of edges of such a graph on `n` vertices. The OEIS lists
-`a(1..9) = 0, 1, 2, 3, 5, 7, 9, 11, 13`.
+`a(n)` is the minimum number of edges of such a graph on `n` vertices. The problem and the terms
+`a(1..9) = 0, 1, 2, 3, 5, 7, 9, 11, 13` are due to Gordon Hamilton.
 
 ## Results (statements in [`Challenge.lean`](Challenge.lean))
 
+`minEdges n` is `a(n)`, and `level r` is the least `c` with `r + 1 ≤ 2^(c+1) + c`.
+
 | Lean name | Statement |
 | --- | --- |
-| `A399668.edges_lower_nlogn` | every such graph on `n` vertices has `n * (⌊log₂ n⌋ / 2 - 1) ≤ 4 * #edges` |
-| `A399668.two_mul_sub_five_lt_edges` | every such graph on `n ≥ 43` vertices has more than `2n - 5` edges |
-| `A399668.exists_edges_le_nlogn` | for every `n ≥ 4` there is such a graph on `n` vertices with at most `(⌊log₂ n⌋ + 2) * n` edges |
+| `A399668.edgeCounts_nonempty` | admissible graphs exist for every `n`, so `a(n)` is a true minimum |
+| `A399668.minEdges_eq_sum` | `a(n) = level 1 + level 2 + … + level n` |
+| `A399668.closed_form` | if `2^c + c ≤ n + 1 ≤ 2^(c+1) + c`, then `a(n) = c n - 2^(c+1) - c(c-3)/2 + 2` |
+| `A399668.minEdges_eq_iff` | for `n ≥ 4`: `a(n) = 2n - 5` exactly when `n ≤ 9` |
+| `A399668.minEdges_bounds` | `n log₂ n - 5n ≤ a(n) ≤ n log₂ n` for `n ≥ 1` |
+| `A399668.tendsto_minEdges` | `a(n) / (n log₂ n) → 1` |
 
-Together: `a(n) = Θ(n log n)`, and `a(n) > 2n - 5` for `n ≥ 43`.
+The formula, the closed form and the range of `2n - 5` are Sponaugle's results. His README also states
+`a(n) = n log₂ n - Θ(n)`, which is stronger than the last line; the explicit constants in
+`minEdges_bounds` were worked out here from the closed form.
+The next terms are `a(10) = 16`, `a(11) = 19`, `a(12) = 22`.
 
 ## Proof outline
 
-1. **Equal labels are adjacent.** If two non-adjacent vertices had the same label, adding
-   the edge between them could not create a forbidden sum, contradicting saturation. So
-   each label class is a clique.
-2. **Differences are subset sums.** If `u, v` are non-adjacent and `f(u) > f(v)`, adding
-   `uv` must create a forbidden sum at `u`, so `f(u) - f(v)` is a nonempty sum of labels
-   of neighbours of `u` with smaller labels.
-3. **Counting.** If `u` has `d` neighbours with smaller labels, the vertices with smaller
-   labels not adjacent to `u` take at most `2^d - 1` distinct label values. So a vertex
-   whose label has rank `j` among the distinct labels satisfies `j + 1 ≤ d + 2^d`. With
-   the clique bound, the degree of `u` is at least `(size of its label class - 1) + d`.
-4. **Lower bounds.** Summing these degree bounds gives `edges_lower_nlogn`. A weighting
-   argument (weight `6 - (class size + d)` per vertex, with a table of the minimal `d` for
-   ranks `j < 20`) gives `5n ≤ 2|E| + 52`, hence `two_mul_sub_five_lt_edges`.
-5. **Construction.** Vertices `1, 2, 4, …, 2^k` and the odd numbers `3, 5, …, 2m + 1`
-   with `m < 2^k`, labelled by themselves. The powers of two form a clique, and each odd
-   number `x` is joined to the powers `2^i` with `2 ≤ 2^i < x`. Binary expansions give
-   both sum-freeness and saturation, and the powers of two cover every edge.
+1. **Basic lemmas** ([`Lower.lean`](A399668/Lower.lean)). Equal labels are adjacent. If `u, v` are
+   not adjacent and `f(u) > f(v)`, then `f(u) - f(v)` is a sum of labels of neighbours of `u`
+   with smaller labels.
+2. **Lower bound** ([`ExactLower.lean`](A399668/ExactLower.lean)). Order the vertices by label,
+   with ties broken arbitrarily, and count each edge at its later endpoint. Counting subset sums
+   shows that at most `2^(c+1) + c - 1` vertices have `c` or fewer earlier neighbours. Summing over
+   `c` gives `a(n) ≥ level 1 + … + level n`.
+3. **Construction** ([`ExactUpper.lean`](A399668/ExactUpper.lean)). One infinite list of labels,
+   `1 | 2, 1, 3 | 4, 1, 3, 5, 7 | 8, 1, 3, …, 15 | …`, works for every `n`: its first `n` entries
+   carry a sum-free edge-saturated graph in which the `r`-th vertex has at most `level r`
+   earlier neighbours.
+4. **Value of `a(n)`** ([`Exact.lean`](A399668/Exact.lean)). The two bounds agree; the closed form
+   and the other statements follow by induction and estimates.
 
-Files: [`A399668/Lower.lean`](A399668/Lower.lean) (steps 1 to 4) and
-[`A399668/Upper.lean`](A399668/Upper.lean) (step 5); [`Solution.lean`](Solution.lean)
-connects them to the Challenge statements.
+The formula, the infinite graph in step 3 and the strategy of the lower bound follow Sponaugle's README.
+There are two differences. The count of repeated labels in step 2 uses a shorter argument. In step 3
+the power of two comes first in its level (Sponaugle lists it after the smaller odd labels), so the
+first `n` vertices can form a different graph, and the edge count is adapted to this order.
 
 ## Scope and limitations
 
-* The sequence `a(n)` is not defined in Lean. The theorems bound every admissible graph
-  from below and exhibit an admissible graph from above, which is equivalent.
-* The values `a(1..9)` were rechecked by computer (nauty + Z3), outside Lean.
-* Novelty: a literature search (OEIS, GitHub, arXiv and the web, with alternative
-  terminology) found no earlier work on this problem, but novelty is not established.
+* Neither Sponaugle nor Hamilton has been contacted about this formalization.
+* We found no earlier Lean proof of the formula (search on 2026-12-31: OEIS, SeqFan, Palomar,
+  Hexagon, GitHub and the web). That search cannot rule one out.
 
 ## Authorship and AI use
 
-The mathematics, the Lean proofs and this text were produced by an AI agent
-(Claude Opus 5.5, in Claude Code) at the request of the author, Ryosuke Morita. The author
-chose the topic and the overall approach, followed the proof through an informal
-explainer, and did not read the Lean code. Correctness of the formal statements' proofs
-rests on the Lean kernel and Comparator; see `formalization.yaml` for the structured
-disclosure.
+The Lean proofs and this text were produced by an AI agent (Claude Opus 5.5 and Claude Opus 5.6, in
+Claude Code) at the request of Ryosuke Morita, who chose to formalize Sponaugle's result and has not
+read the Lean code. A separate AI review
+(Claude Fable 5.2) checked the note, the statements and the sources; no human has reviewed the Lean code.
+Correctness of the proofs rests on the Lean kernel and Comparator; see
+`formalization.yaml` for the structured disclosure.
 
 ## Checking
 
