@@ -73,8 +73,9 @@ automation:
         The AI agent chose the problem from a shortlist, found the conjecture's
         failure and the n log n bounds, wrote the informal proofs, the Lean proofs
         and this metadata, and ran exhaustive searches (nauty geng + Z3) to check
-        a(1..9). TEMPLATE: describe the human author's part (problem selection,
-        reading of the proofs, edits) as it actually happened.
+        a(1..9). The human author chose the topic and the overall approach
+        (an open OEIS problem, verified in Lean), followed the proof through a
+        Japanese explainer written by the agent, and did not read the Lean code.
       cost:
         wall_time: "about one day of agent sessions"
         spend_usd: "subscription-based"
