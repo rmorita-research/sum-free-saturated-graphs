@@ -70,7 +70,7 @@ automation:
       models: ["Claude Opus 5.5"]
       framework: "Claude Code (cloud session)"
       tool_setup: >-
-        The AI agent chose the problem from a shortlist, found the conjecture's
+        The AI agent proposed the problem in a shortlist, found the conjecture's
         failure and the n log n bounds, wrote the informal proofs, the Lean proofs
         and this metadata, and ran exhaustive searches (nauty geng + Z3) to check
         a(1..9). The human author chose the topic and the overall approach
