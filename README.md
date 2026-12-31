@@ -61,9 +61,12 @@ connects them to the Challenge statements.
 
 ## Authorship and AI use
 
-TEMPLATE (to be written with the author): who did what. The mathematics, the Lean
-proofs and this text were produced by an AI agent (Claude Opus 5.5, Claude Code) at the
-author's request; see `formalization.yaml` for the structured disclosure.
+The mathematics, the Lean proofs and this text were produced by an AI agent
+(Claude Opus 5.5, in Claude Code) at the request of the author, Ryosuke Morita. The author
+chose the topic and the overall approach, followed the proof through an informal
+explainer, and did not read the Lean code. Correctness of the formal statements' proofs
+rests on the Lean kernel and Comparator; see `formalization.yaml` for the structured
+disclosure.
 
 ## Checking
 

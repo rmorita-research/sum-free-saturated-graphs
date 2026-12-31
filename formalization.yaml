@@ -1,6 +1,5 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
 # formalization.yaml v0.4.
-# Values still marked TEMPLATE must be confirmed by the human author before submission.
 version: "v0.4"
 
 project:
@@ -86,8 +85,9 @@ automation:
   spend_usd: "subscription-based"
   notes: >-
     The mathematics and the Lean development were produced by an AI agent under
-    the direction of the human author. TEMPLATE: state the human review actually
-    performed before submission.
+    the direction of the human author. The author's own check was a reading of
+    the informal argument; the Lean code was not reviewed by a human, and its
+    correctness rests on the Lean kernel and Comparator.
 
 fidelity:
   divergences: >-
@@ -97,9 +97,9 @@ fidelity:
     question, which reproduces the OEIS terms a(1..9).
 
 review:
-  status: "TEMPLATE: for example agent-reviewed, or author-verified after the author's read-through"
+  status: "self-assessed (informal read-through by the author; Lean code not human-reviewed)"
   reviewers:
-    - "TEMPLATE: reviewer name, or none"
+    - "Ryosuke Morita (read the informal argument only)"
   notes: >-
     The Challenge statements were checked against the OEIS wording; Comparator
     (Lean kernel, con-ron, NanoDa) accepts the Solution with only the standard axioms.
