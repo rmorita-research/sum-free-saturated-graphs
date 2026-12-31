@@ -5,10 +5,10 @@ This Lean 4 / Mathlib project formalizes the exact formula for
 edge-saturated labelled graph on `n` vertices.
 
 **The formula is not ours.** It is due to Jeff Sponaugle, who obtained it with the
-AI model Fable 5.2. He [posted it to the SeqFan mailing list](https://groups.google.com/g/seqfan/c/kDUc9-jkNvw)
+AI model Fable 5.2 and [posted it to the SeqFan mailing list](https://groups.google.com/g/seqfan/c/kDUc9-jkNvw)
 on 17 November 2026 with a PDF and an exhaustive check up to `n = 71`, adding that "more rigor is
 needed". A complete written proof is in the
-[README of his repository](https://github.com/jeffsponaugle/Mathpub/blob/7d01b49b878583aa3efa7a20c87d79ec3ddbf3f5/A39966E/README.md)
+[README of Sponaugle's repository](https://github.com/jeffsponaugle/Mathpub/blob/7d01b49b878583aa3efa7a20c87d79ec3ddbf3f5/A39966E/README.md)
 (directory `A39966E`, commit `7d01b49`, 12 December 2026). This project follows that proof and
 checks it by machine.
 
@@ -37,7 +37,7 @@ Label the vertices of a finite simple graph with positive integers (labels may r
 | `A399668.minEdges_bounds` | `n log₂ n - 5n ≤ a(n) ≤ n log₂ n` for `n ≥ 1` |
 | `A399668.tendsto_minEdges` | `a(n) / (n log₂ n) → 1` |
 
-The formula, the closed form and the range of `2n - 5` are Sponaugle's results. His README also states
+The formula, the closed form and the range of `2n - 5` are Sponaugle's results. Sponaugle's README also states
 `a(n) = n log₂ n - Θ(n)`, which is stronger than the last line; the explicit constants in
 `minEdges_bounds` were worked out here from the closed form.
 The next terms are `a(10) = 16`, `a(11) = 19`, `a(12) = 22`.

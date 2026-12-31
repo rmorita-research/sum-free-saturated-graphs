@@ -11,7 +11,7 @@ project:
     this property. OEIS A399668 asks for the minimum number a(n) of edges of such a
     graph on n vertices. We formalize the exact formula of Jeff Sponaugle, obtained
     with Fable 5.2 and posted to the SeqFan mailing list on 17 November 2026; the
-    complete written proof is in his GitHub repository. The formula says that a(n) is the sum over r = 1..n of
+    complete written proof is in Sponaugle's GitHub repository. The formula says that a(n) is the sum over r = 1..n of
     the least c with r + 1 <= 2^(c+1) + c, with closed form
     a(n) = c n - 2^(c+1) - c(c-3)/2 + 2 when 2^c + c <= n + 1 <= 2^(c+1) + c.
     Consequently a(n) = 2n - 5 holds only for 4 <= n <= 9 (n >= 4), and

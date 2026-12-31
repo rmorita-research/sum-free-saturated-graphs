@@ -29,7 +29,7 @@ sum-free if no vertex label equals the sum of the labels of two or more distinct
 of that vertex, and the labelled graph is edge-saturated if adding any missing edge
 destroys this property. OEIS A399668 asks for the minimum number $a(n)$ of edges of such a
 graph on $n$ vertices. In November 2026 J.~Sponaugle, using the AI model Fable~5.2, posted an
-exact formula for $a(n)$, and he later published a written proof. We present a proof of this
+exact formula for $a(n)$, and later published a written proof. We present a proof of this
 formula that has been fully verified in Lean~4 with Mathlib. It follows Sponaugle's proof, with
 a shorter argument at one step of the lower bound. We claim no new value of or bound on $a(n)$.
 \end{abstract}
@@ -55,10 +55,10 @@ The sequence A399668 in the OEIS~\cite{oeis}, contributed by Gordon Hamilton, is
 \]
 The entry lists $a(1),\dots,a(9)=0,1,2,3,5,7,9,11,13$, which fits $a(n)=2n-5$ for
 $4\le n\le 9$. Hamilton announced the problem on the SeqFan mailing list on November 17, 2026.
-On the same day Sponaugle~\cite{post} replied that he had given the problem to the AI model
-Fable~5.2. He attached a PDF with a closed form and a proof, reported that an exhaustive search agrees with it up
-to $n=71$, and added that ``more rigor is needed''. A complete written proof is in the README of his
-repository~\cite{sponaugle}. That README is the source of Theorem~\ref{thm:main} and of the proof
+On the same day Sponaugle~\cite{post} replied, having given the problem to the AI model
+Fable~5.2. The reply attached a PDF with a closed form and a proof, reported that an exhaustive search agrees with it up
+to $n=71$, and added that ``more rigor is needed''. A complete written proof is in the README of
+Sponaugle's repository~\cite{sponaugle}. That README is the source of Theorem~\ref{thm:main} and of the proof
 followed here.
 
 For $r\ge1$ let $\lev(r)$ be the least integer $c\ge0$ with $r+1\le 2^{c+1}+c$.
