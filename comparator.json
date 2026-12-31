@@ -1,0 +1,12 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "A399668.edges_lower_nlogn",
+    "A399668.two_mul_sub_five_lt_edges",
+    "A399668.exists_edges_le_nlogn"
+  ],
+  "definition_names": [],
+  "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"],
+  "enable_nanoda": true
+}

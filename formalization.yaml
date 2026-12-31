@@ -1,0 +1,126 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+# formalization.yaml v0.4.
+# Values still marked TEMPLATE must be confirmed by the human author before submission.
+version: "v0.4"
+
+project:
+  name: "Sum-free edge-saturated graphs: the minimum number of edges is Theta(n log n) (OEIS A399668)"
+  description: >-
+    A positive-integer vertex labelling of a finite simple graph is sum-free if no
+    vertex label equals the sum of the labels of two or more distinct neighbours,
+    and the labelled graph is edge-saturated if adding any missing edge destroys
+    this property. OEIS A399668 asks for the minimum number a(n) of edges of such a
+    graph on n vertices; its first nine terms suggest a(n) = 2n - 5. We prove that
+    every such graph on n vertices has at least n(floor(log2 n)/2 - 1)/4 edges, that
+    it has more than 2n - 5 edges once n >= 43, and that for every n >= 4 an explicit
+    construction (labels 1, the powers of two, and odd numbers) has at most
+    (floor(log2 n) + 2) n edges. Hence a(n) = Theta(n log n).
+  authors:
+    - name: "Ryosuke Morita"
+      orcid: "0009-0004-1984-8981"
+  license: "Apache-2.0"
+  responsible_maintainers:
+    - "Ryosuke Morita"
+
+classification:
+  arxiv: ["math.CO"]
+  msc2020: ["05C35", "05C78"]
+
+sources:
+  - title: "Theta(n log n) bounds for the minimum number of edges of sum-free edge-saturated labelled graphs, and failure of a(n) = 2n - 5 for n >= 43"
+    type: original-proof
+    relationship: other
+    note: >-
+      The results are first presented in this formalization (and a companion
+      preprint). A literature search on 2026-12-31 (OEIS full text, GitHub code
+      search, web search including arXiv, Palomar and Hexagon, with alternative
+      terminology) found no earlier treatment of this problem; novelty is therefore
+      believed but not established.
+  - title: "A399668: a(n) is the minimum number of edges of any sum-free edge saturated graph with n vertices"
+    type: other
+    contributors:
+      - name: "Gordon Hamilton"
+        role: "problem-proposer (author of the OEIS entry)"
+    id: "https://oeis.org/A399668"
+    location: "https://oeis.org/A399668"
+    relationship: background
+    note: "The OEIS entry poses the problem and lists a(1..9) = 0, 1, 2, 3, 5, 7, 9, 11, 13."
+    license: "CC BY-SA 4.0"
+    author_endorsement: not-contacted
+
+related_formalizations: []
+
+status:
+  scope: >-
+    Formalized: the definitions of sum-free labelling and edge-saturation exactly as
+    in Challenge.lean; the lower bound n * (floor(log2 n) / 2 - 1) <= 4|E| for every
+    sum-free edge-saturated graph with positive labels on n vertices; the bound
+    |E| > 2n - 5 for n >= 43; and, for every n >= 4, the existence of such a graph on
+    n vertices with |E| <= (floor(log2 n) + 2) n. The sequence a(n) itself is not
+    defined in Lean; the theorems bound every admissible graph from below and give
+    an admissible graph from above, which is equivalent to bounding a(n). Not
+    formalized: the computer verification of a(1..9) and the numerical estimates of
+    the best constants.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+
+automation:
+  methods:
+    - method: agent
+      models: ["Claude Opus 5.5"]
+      framework: "Claude Code (cloud session)"
+      tool_setup: >-
+        The AI agent chose the problem from a shortlist, found the conjecture's
+        failure and the n log n bounds, wrote the informal proofs, the Lean proofs
+        and this metadata, and ran exhaustive searches (nauty geng + Z3) to check
+        a(1..9). TEMPLATE: describe the human author's part (problem selection,
+        reading of the proofs, edits) as it actually happened.
+      cost:
+        wall_time: "about one day of agent sessions"
+        spend_usd: "subscription-based"
+        hardware: "cloud container"
+      prompting_notes: >-
+        High-level requests in Japanese (find a less-competitive open problem,
+        pursue it, verify in Lean); no step-by-step mathematical guidance.
+  spend_usd: "subscription-based"
+  notes: >-
+    The mathematics and the Lean development were produced by an AI agent under
+    the direction of the human author. TEMPLATE: state the human review actually
+    performed before submission.
+
+fidelity:
+  divergences: >-
+    None known. Labels are natural numbers with an explicit positivity hypothesis;
+    repetitions are allowed, as in the OEIS definition. "Two or more distinct,
+    adjacent vertices" is read as two or more distinct neighbours of the vertex in
+    question, which reproduces the OEIS terms a(1..9).
+
+review:
+  status: "TEMPLATE: for example agent-reviewed, or author-verified after the author's read-through"
+  reviewers:
+    - "TEMPLATE: reviewer name, or none"
+  notes: >-
+    The Challenge statements were checked against the OEIS wording; Comparator
+    (Lean kernel, con-ron, NanoDa) accepts the Solution with only the standard axioms.
+
+alignment:
+  namespace: "A399668"
+  statements:
+    - source: "Lower bound of order n log n"
+      lean: "A399668.edges_lower_nlogn"
+      module: "Challenge"
+      status: proved
+      note: "n * (Nat.log 2 n / 2 - 1) <= 4 * |E|, natural-number division and truncated subtraction."
+    - source: "a(n) > 2n - 5 for n >= 43"
+      lean: "A399668.two_mul_sub_five_lt_edges"
+      module: "Challenge"
+      status: proved
+      note: "Disproves the pattern a(n) = 2n - 5 suggested by the listed terms."
+    - source: "Upper bound of order n log n by an explicit construction"
+      lean: "A399668.exists_edges_le_nlogn"
+      module: "Challenge"
+      status: proved
+      note: "For every n >= 4, a graph on exactly n vertices with at most (Nat.log 2 n + 2) * n edges."
+
+acknowledgements: "Lean 4 and Mathlib; nauty and Z3 for the computer checks of small cases; Gordon Hamilton for posing the problem on the OEIS."
